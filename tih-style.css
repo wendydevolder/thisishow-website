@@ -1,1118 +1,249 @@
 /* ==========================================================================
-   THISISHOW  GLOBAL STYLESHEET
-   ========================================================================== */
-
-
-/* ==========================================================================
-   1. FOUNDATION
-   ========================================================================== */
-   
-   
-
-
-
-
-
-/* ==========================================================================
-   1.1 GLOBAL DESIGN TOKENS
+   THISISHOW: GLOBAL STYLESHEET
    --------------------------------------------------------------------------
-   Single source of truth for reusable design values.
+   Custom styles for the ThisIsHow website (Notion + Super.so).
+   Released to the public repo as tih-style.css.
 
-   Defines layout, spacing, brand colours, typography,
-   image proportions, corner geometry, shadows and motion.
+   Approach: style on top of Super, never against it.
+   Fonts, colours, borders and spacing inside blocks.
+   Super's own layout and responsive behaviour stay untouched.
 
-   Responsive root sizing allows rem-based typography,
-   spacing and components to scale proportionally.
+   Two deliberate, documented exceptions:
+   - Page width: content at most 1200px wide (see X. PAGE WIDTH)
+   - Full-width callout sections (see X. FULL-WIDTH CALLOUT SECTIONS)
+
+   Previous version (reference only, not tracked by git):
+   archive/site-v1.css
+   ========================================================================== */
+
+
+/* ==========================================================================
+   X. DESIGN TOKENS
+   --------------------------------------------------------------------------
+   Every design value, named once and used everywhere else through var().
+   Change a value here and it updates across the whole site.
    ========================================================================== */
 
 :root {
 
-  /* ==========================================================
-     Layout
-     ========================================================== */
+  /* Page width (used in X. PAGE WIDTH) */
+  --page-content-max: 1200px;  /* widest the content ever gets */
+  --page-padding-x-min: 96px;  /* smallest side space on desktop (Super's default) */
 
-  --layout-max-width: 80rem;
+  /* Navbar alignment: inner space Super already puts around the
+     logo (left) and after the last menu item (right). We subtract it,
+     so the logo and menu text line up with the page content. */
+  --nav-inset-start: 26px;     /* Super's logo padding (16px) + empty space
+                                  inside the logo image before "//" (10px),
+                                  measured by eye 2026-12-07 */
+  --nav-inset-end: 40px;       /* last menu item (12px) + actions area (24px)
+                                  + 4px fine-tuning, measured by eye 2026-12-07 */
 
-  --layout-content-width: 86%;
-  --layout-content-width-tablet: 92%;
-  --layout-content-width-mobile: 94%;
+  /* Full-width callout sections */
+  --section-padding-y: 5rem; /* space above and below the content in a band */
 
-  --full-width-section-padding-y: 2.5rem;
-
-  --layout-min-column-width: 15rem;
-
-  --layout-column-gap: var(--spacing-xxl);
-  --gallery-column-gap: var(--spacing-xxl);
-  --gallery-row-gap: var(--spacing-xxl);
-
-
-  /* ==========================================================
-     Spacing
-     ========================================================== */
-
-  --spacing-none: 0;
-  --spacing-xs: 0.25rem;
-  --spacing-sm: 0.5rem;
-  --spacing-md: 0.75rem;
-  --spacing-lg: 1rem;
-  --spacing-xl: 1.5rem;
-  --spacing-xxl: 2rem;
-
-
-  /* ==========================================================
-     Brand Colours
-     ========================================================== */
-
+  /* Brand colours (see tih-brand.md, Colours).
+     The same values are set in Super's Design settings: if one changes, update both. */
   --brand-pink: #FF0061;
   --brand-blue: #1E00FF;
   --brand-green: #00FF9E;
-  --brand-gray: #CFC9FD;
-  --brand-black: #05002E;
+  --brand-yellow: #FFFF00;
   --brand-white: #FEFEFE;
-
-
-  /* ==========================================================
-     Semantic Colours
-     ========================================================== */
-
-  --colour-primary: var(--brand-blue);
-
-  --colour-text-primary: var(--brand-black);
-  --colour-text-inverse: var(--brand-white);
-
-  --colour-surface: var(--brand-white);
-  --colour-surface-subtle: #F7F6FF;
-
-  --colour-link: var(--brand-blue);
-
-
-  /* ==========================================================
-     Font Families
-     ========================================================== */
-
-  --font-family-primary: "Noto Sans", sans-serif;
-  --font-family-navigation: "Geist Mono", monospace;
-  --font-family-code: var(--font-family-navigation);
-
-
-  /* ==========================================================
-     Font Widths
-     ========================================================== */
-
-  --font-width-primary: 97%;
-  --font-width-mono: 100%;
-
-
-  /* ==========================================================
-     Font Sizes
-
-     Standard root size: 18px, assuming a browser
-     default font size of 16px.
-
-     Heading sizes scale proportionally with the root.
-     ========================================================== */
-
-  --font-size-base: 112.5%;
-
-  --font-size-h1: 2.6rem;
-  --font-size-h2: 2.1rem;
-  --font-size-h3: 1.65rem;
-  --font-size-h4: 1.25rem;
-
-
-  /* ==========================================================
-     Font Weights
-     ========================================================== */
-
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-  --font-weight-extrabold: 800;
-
-
-  /* ==========================================================
-     Line Heights
-     ========================================================== */
-
-  --line-height-body: 1.85;
-
-  --line-height-h1: 1.30;
-  --line-height-h2: 1.30;
-  --line-height-h3: 1.35;
-  --line-height-h4: 1.40;
-
-  --line-height-navigation: 1.40;
-  --line-height-property-title: 1.40;
-
-
-  /* ==========================================================
-     Corner Radii
-     ========================================================== */
-
-  --radius-none: 0;
-  --radius-button: 1.875rem;
-  --radius-card: 0;
-  --radius-image: 0;
-  --radius-pill: 0.625rem;
-
-
-  /* ==========================================================
-     Brand Corner Geometry
-
-     60-degree diagonal top-left corner, reflecting
-     the forward slash in the thisishow logo.
-     ========================================================== */
-
-  --image-corner-cut-x: 0.8rem;
-  --image-corner-cut-y: 1.385rem;
-
-  --brand-corner-shape: polygon(
-    var(--image-corner-cut-x) 0,
-    100% 0,
-    100% 100%,
-    0 100%,
-    0 var(--image-corner-cut-y)
-  );
-
-
-  /* ==========================================================
-     Gallery Image Proportions and Dividers
-     ========================================================== */
-
-  --gallery-image-aspect-ratio: 16 / 9;
-  --gallery-divider-width: 0.3rem;
-  --gallery-divider-colour: var(--brand-pink);
-
-
-  /* ==========================================================
-     Shadows
-     ========================================================== */
-
-  --shadow-none: none;
-
-
-  /* ==========================================================
-     Motion
-     ========================================================== */
-
-  --transition-default: 0.2s;
+  --brand-gray: #F7F6FF;
+  --brand-purple: #CFC9FD;
+  --brand-black: #05002E;
 
 }
-
-
-/* ==========================================================
-   Responsive Root Sizing
-
-   Standard:             18px
-   Large desktop:        19px
-   Extra-large desktop:  20px
-
-   Percentages respect browser font-size preferences.
-   ========================================================== */
-
-@media (min-width: 1600px) {
-
-  :root {
-    --font-size-base: 118.75%;
-  }
-
-}
-
-@media (min-width: 1920px) {
-
-  :root {
-    --font-size-base: 125%;
-  }
-
-}
-
-
-
-
-
 
 /* ==========================================================================
-   1.2 GLOBAL TYPOGRAPHY
+   X. PAGE WIDTH
    --------------------------------------------------------------------------
-   Establishes consistent typography across the website.
+   On desktop, content is at most --page-content-max (1200px) wide and
+   centred, like leaddev.com. The side space grows with the window, but is
+   never less than --page-padding-x-min (96px, Super's own default).
+   Phones keep Super's own 24px side padding.
 
-   Noto Sans (97% width):
-   - Body copy
-   - H1, H2 and H3
-   - Gallery card titles
-   - Gallery properties of type Text
+   A deliberate exception to "don't change Super's layout", decided
+   2026-12-07. All tih pages use Notion "Full width", which has no maximum
+   width, so on big screens content would otherwise run very wide.
+   We don't replace any Super rule: we only change the value of Super's
+   own side-padding variables, which Super keeps applying itself.
 
-   Geist Mono (100% width):
-   - H4 headings (uppercase)
-   - Gallery metadata (uppercase)
-   - Code (original letter case)
+   Risk: --padding-left / --padding-right are not in Super's docs (found
+   on the live site, 2026-12-07). If Super renames them, this silently
+   stops working. Acceptance checks PW-01 to PW-04 catch that.
 
-   Gallery typography is determined by property type,
-   independently of database names, property names and IDs.
-
-   Typography values are inherited from the global design tokens.
+   The full-width callout bands copy this padding (padding: inherit),
+   so text inside bands automatically lines up with text outside them.
    ========================================================================== */
 
+/* Hand our page width values to Super's own side-padding variables.
 
-/* ==========================================================
-   Global typography
-   ========================================================== */
+   Kept apart from the token block on purpose: the tokens are our own
+   values, this rule overrides Super's.
 
-html {
+   !important, as in Super's own Ascent template (which overrides
+   Super's variables on :root with !important). Super sets these
+   variables on :root in a <style> block in the page body, after our
+   stylesheet, so without !important Super's value would win.
 
-  font-size: var(--font-size-base) !important;
-  font-stretch: var(--font-width-primary);
-
+   max() picks the larger of: the minimum side space, or half of the
+   space left over next to the content. env(safe-area-inset-...) is
+   Super's own extra space for phone notches; we keep it.
+   We don't touch --padding-left-mobile / --padding-right-mobile. */
+:root {
+  --padding-left: max(
+    calc(env(safe-area-inset-left) + var(--page-padding-x-min)),
+    (100vw - var(--page-content-max)) / 2
+  ) !important;
+  --padding-right: max(
+    calc(env(safe-area-inset-right) + var(--page-padding-x-min)),
+    (100vw - var(--page-content-max)) / 2
+  ) !important;
 }
 
-body {
-
-  font-family: var(--font-family-primary) !important;
-  font-stretch: var(--font-width-primary) !important;
-  font-size: 1rem;
-  font-weight: var(--font-weight-regular);
-  line-height: var(--line-height-body);
-
-  color: var(--colour-text-primary);
-
-}
-
-
-/* ==========================================================
-   Notion body content
-   ========================================================== */
-
-.notion-root,
-.notion-text,
-.notion-bulleted-list,
-.notion-numbered-list,
-.notion-quote {
-
-  font-family: var(--font-family-primary) !important;
-  font-stretch: var(--font-width-primary) !important;
-  line-height: var(--line-height-body) !important;
-
-}
-
-
-/* ==========================================================
-   Primary headings
-   ========================================================== */
-
-h1.notion-heading,
-h2.notion-heading,
-h3.notion-heading {
-
-  font-family: var(--font-family-primary) !important;
-  font-stretch: var(--font-width-primary) !important;
-  font-weight: var(--font-weight-extrabold) !important;
-
-}
-
-h1.notion-heading {
-
-  font-size: var(--font-size-h1) !important;
-  line-height: var(--line-height-h1) !important;
-
-}
-
-h2.notion-heading {
-
-  font-size: var(--font-size-h2) !important;
-  line-height: var(--line-height-h2) !important;
-
-}
-
-h3.notion-heading {
-
-  font-size: var(--font-size-h3) !important;
-  line-height: var(--line-height-h3) !important;
-
-}
-
-
-/* ==========================================================
-   H4 headings and categorisation
-   ========================================================== */
-
-h4.notion-heading {
-
-  font-family: var(--font-family-navigation) !important;
-  font-stretch: var(--font-width-mono) !important;
-  font-size: var(--font-size-h4) !important;
-  font-weight: var(--font-weight-bold) !important;
-  line-height: var(--line-height-h4) !important;
-
-  text-transform: uppercase !important;
-
-}
-
-h4.notion-heading * {
-
-  font-family: inherit !important;
-  font-stretch: inherit !important;
-  line-height: inherit !important;
-  text-transform: inherit !important;
-
-}
-
-
-/* ==========================================================
-   Gallery metadata and properties
-
-   All gallery properties default to Geist Mono uppercase.
-   Editorial property types are treated separately below.
-   ========================================================== */
-
-.notion-collection-card__property {
-
-  font-family: var(--font-family-navigation) !important;
-  font-stretch: var(--font-width-mono) !important;
-  text-transform: uppercase !important;
-
-}
-
-.notion-collection-card__property * {
-
-  font-family: inherit !important;
-  font-stretch: inherit !important;
-  text-transform: inherit !important;
-
-}
-
-
-/* ==========================================================
-   Gallery and page property titles
-
-   Titles are editorial content rather than metadata.
-   ========================================================== */
-
-.notion-property__title {
-
-  font-family: var(--font-family-primary) !important;
-  font-stretch: var(--font-width-primary) !important;
-  line-height: var(--line-height-property-title) !important;
-
-  text-transform: none !important;
-
-}
-
-.notion-property__title * {
-
-  font-family: inherit !important;
-  font-stretch: inherit !important;
-  line-height: inherit !important;
-  text-transform: inherit !important;
-
-}
-
-
-/* ==========================================================
-   Gallery text properties
-
-   Properties of type Text are treated as editorial content.
-
-   Applies across all Notion databases and galleries,
-   regardless of property name or ID.
-
-   Preserves original capitalisation and rich text formatting.
-   ========================================================== */
-
-.notion-collection-card .notion-property__text {
-
-  font-family: var(--font-family-primary) !important;
-  font-stretch: var(--font-width-primary) !important;
-  font-weight: var(--font-weight-regular) !important;
-  line-height: var(--line-height-body) !important;
-
-  text-transform: none !important;
-  white-space: normal !important;
-
-}
-
-.notion-collection-card .notion-property__text * {
-
-  font-family: inherit !important;
-  font-stretch: inherit !important;
-  line-height: inherit !important;
-  text-transform: inherit !important;
-  white-space: inherit !important;
-
-}
-
-
-/* ==========================================================
-   Code typography
-
-   Preserve original letter case.
-   ========================================================== */
-
-code,
-pre,
-.notion-code,
-.notion-code * {
-
-  font-family: var(--font-family-code) !important;
-  font-stretch: var(--font-width-mono) !important;
-  text-transform: none !important;
-
+/* Navbar follows the page width (desktop only).
+   Super's navbar has no side-padding variable of its own: it sits a fixed
+   8px from the window edges. We give its inner container the same side
+   padding as the page, minus the space Super already keeps around the
+   logo and the last menu item. The navbar background stays full width;
+   only its content moves.
+
+   Why the media query: on phones Super switches the page to
+   --padding-left-mobile, but --padding-left keeps its desktop value.
+   Without this guard, phones would get desktop-sized navbar padding.
+   547px is Super's own phone breakpoint (546px) plus one, so we add no
+   new breakpoint of our own. Phones keep Super's navbar unchanged.
+
+   !important, as in Super's Ascent template: our value wins over
+   Super's, whatever the order of the stylesheets in the page. */
+@media (min-width: 547px) {
+  .super-navbar__content {
+    padding-left: calc(var(--padding-left) - var(--nav-inset-start)) !important;
+    padding-right: calc(var(--padding-right) - var(--nav-inset-end)) !important;
+  }
 }
 
 
 /* ==========================================================================
-   1.3 CODE PRESENTATION
+   X. GLOBAL RULES
    --------------------------------------------------------------------------
-   Defines the visual presentation of inline code and
-   standalone code blocks.
-
-   Both use the subtle surface background.
-
-   Inline code uses brand black.
-   Code blocks retain Prism.js syntax highlighting.
-
-   Font family and capitalisation are governed by
-   Section 1.2 Global Typography.
+   Rules that apply across the whole site, whatever the block type.
    ========================================================================== */
 
+/* --------------------------------------------------------------------------
+   X.1 Hidden system content (brown)
+   -------------------------------------------------------------------------- */
 
-/* ==========================================================
-   Inline code
-   ========================================================== */
+/* In Notion, a brown background marks internal system content (like the
+   "Control panel" toggle). Brown toggles (plain toggles and toggle headings H1 to H4, which all share the class .notion-toggle) and
+   brown callouts are not shown on the site and take up no space.
+   Everything else brown stays visible: tags (.pill-brown), brown text
+   and other blocks with a brown background.
 
+   Two classes with no space between them (".notion-toggle.bg-brown")
+   means one element that has both classes.
+   Super gives toggles "bg-<colour>" and callouts "bg-<colour>-light".
+
+   !important on purpose: system content must never show, whatever rule
+   comes later. Super's docs use display: none !important for hiding. */
+.notion-toggle.bg-brown,
+.notion-callout.bg-brown-light {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   X.2 Inline code
+   -------------------------------------------------------------------------- */
+
+/* Inline code (not code blocks) is always Black text on Gray, whatever
+   colour Notion gives it (Notion's default is red). See tih-brand.md,
+   Colour use.
+
+   ":not(pre code)" leaves out code blocks: their <code> sits inside a
+   <pre>. Code blocks get their own styling later.
+   Selector not in Super's class list; it comes from archive/site-v1.css.
+
+   !important on purpose: Super sets the red colour itself. */
 .notion-root code:not(pre code) {
-
-  color: var(--colour-text-primary) !important;
-  background-color: var(--colour-surface-subtle) !important;
-
-}
-
-
-/* ==========================================================
-   Code block backgrounds
-   ========================================================== */
-
-.notion-code pre,
-.notion-code pre code {
-
-  background-color: var(--colour-surface-subtle) !important;
-
-}
-
-
-/* ==========================================================
-   Syntax token backgrounds
-
-   Prevent individual syntax tokens from introducing
-   inconsistent background colours.
-   ========================================================== */
-
-.notion-code pre code .token {
-
-  background: transparent !important;
-
+  color: var(--brand-black) !important;
+  background-color: var(--brand-gray) !important;
 }
 
 
 /* ==========================================================================
-   1.4 LAYOUT
+   X. FULL-WIDTH CALLOUT SECTIONS
    --------------------------------------------------------------------------
-   Establishes responsive wrapping and consistent spacing across Notion columns
-   and responsive, container-aware collection galleries.
+   Top-level callouts (placed directly on a Notion page) become full-width
+   section bands. Their Notion background colour decides their style.
+   Nested callouts (inside a callout, column or toggle) keep Super's
+   standard look.
 
-   Gallery layouts are determined by the native Notion
-   gallery card size setting:
-
-   Small:  maximum 4 columns (3 inside Notion columns)
-   Medium: maximum 2 columns
-   Large:  1 column
-
-   Cards flow vertically within columns, preserving
-   the original Notion sort order.
-
-   All spacing values inherit from the global design tokens
-   defined in section 1.1.
+   A deliberate exception to "don't change Super's layout", recommended
+   by the Super team. Based on Super's official full-width section snippet:
+   https://docs.super.so/snippets-and-custom-code/full-width-section
+   (v2, checked 2026-12-02)
    ========================================================================== */
 
-:root {
-  --column-spacing: var(--layout-column-gap);
-  --collection-card-gap: var(--gallery-column-gap);
-  --gallery-min-card-width: 15rem;
-}
+/* --------------------------------------------------------------------------
+   X.1 Shared section layout
+   -------------------------------------------------------------------------- */
 
+/* Top-level callouts only. ">" means "direct child of the page root",
+   so callouts nested in a callout, column or toggle are not selected.
 
-/* ==========================================================
-   Responsive Notion Column Layout
+   Full width: move the callout's left edge to the middle of the page
+   (left: 50%), make it as wide as the browser window (100vw), then pull
+   it back by half a window (margin-left: -50vw).
 
-   Container thresholds correspond to n * 15rem plus
-   (n - 1) * 2rem. CSS container queries cannot use var()
-   in their conditions; keep these thresholds in sync
-   with the global minimum width and gap tokens.
+   Side padding: copy Super's own page padding from .notion-root (the
+   parent), so content lines up exactly with content outside callouts,
+   including Super's mobile padding on phones.
 
-   Preserve native column proportions on wide containers.
-   ========================================================== */
+   Band, not box: square corners and no border. Set directly here, not
+   through Super's variables, so nested callouts keep their own look.
 
-.notion-column-list {
-  container-type: inline-size;
-  flex-wrap: wrap !important;
-  row-gap: var(--layout-column-gap) !important;
-}
-
-/* Four columns become two rows of two. */
-@container (width < 66rem) {
-  .notion-column-list:has(> .notion-column:nth-child(4):last-child)
-  > .notion-column {
-    box-sizing: border-box;
-    flex: 0 0 calc((100% - var(--layout-column-gap)) / 2) !important;
-    width: calc((100% - var(--layout-column-gap)) / 2) !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    margin: 0 !important;
-  }
-
-  .notion-column-list:has(> .notion-column:nth-child(4):last-child)
-  > .notion-column:nth-child(odd) {
-    margin-inline-end: var(--layout-column-gap) !important;
-  }
-}
-
-/* Three columns stack when three readable columns no longer fit. */
-@container (width < 49rem) {
-  .notion-column-list:has(> .notion-column:nth-child(3):last-child)
-  > .notion-column {
-    box-sizing: border-box;
-    flex: 0 0 100% !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    margin: 0 !important;
-  }
-}
-
-/* All columns stack when two readable columns no longer fit. */
-@container (width < 32rem) {
-  .notion-column-list > .notion-column:nth-child(n) {
-    box-sizing: border-box;
-    flex: 0 0 100% !important;
-    width: 100% !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    margin: 0 !important;
-  }
-
-  .notion-column-list:has(> .notion-column:nth-child(4):last-child)
-  > .notion-column:nth-child(odd) {
-    margin-inline-end: 0 !important;
-  }
-}
-
-
-/* ==========================================================
-   Collection Gallery Layout
-   ========================================================== */
-
-.notion-collection-gallery {
-
-  --gallery-max-columns: 4;
-
-  display: block !important;
-
-  column-count: var(--gallery-max-columns) !important;
-  column-width: var(--gallery-min-card-width) !important;
-  column-gap: var(--gallery-column-gap) !important;
-  column-fill: balance !important;
-
-}
-
-
-/* ==========================================================
-   Small Gallery Variant
-   ========================================================== */
-
-.notion-collection-gallery.small {
-  --gallery-max-columns: 4;
-}
-
-.notion-column .notion-collection-gallery.small {
-  --gallery-max-columns: 3;
-}
-
-
-/* ==========================================================
-   Medium Gallery Variant
-   ========================================================== */
-
-.notion-collection-gallery.medium {
-  --gallery-max-columns: 2;
-}
-
-
-/* ==========================================================
-   Large Gallery Variant
-   ========================================================== */
-
-.notion-collection-gallery.large {
-  --gallery-max-columns: 1;
-}
-
-
-/* ==========================================================
-   Vertical Gallery Card Flow
-
-   Keep individual cards intact within columns and
-   maintain consistent vertical spacing.
-   ========================================================== */
-
-.notion-collection-gallery > .notion-collection-card.gallery {
-
-  display: inline-flex !important;
-  flex-direction: column !important;
-
-  width: 100% !important;
-
-  break-inside: avoid !important;
-  vertical-align: top !important;
-
-  margin-bottom: var(--gallery-row-gap) !important;
-
-}
-
-
-
-
-/* ==========================================================================
-   1.5 GLOBAL CONTENT SPACING
-   --------------------------------------------------------------------------
-   Establishes consistent vertical rhythm across editorial
-   content, independent of its parent container.
-
-   Typography and line heights are defined in section 1.2.
-   Horizontal layout and gallery gaps are defined in section 1.4.
-
-   All spacing values inherit from the global design tokens
-   defined in section 1.1.
-   ========================================================================== */
-
-
-/* ==========================================================
-   Paragraph Spacing
-   ========================================================== */
-
-.notion-text {
-  margin-top: var(--spacing-md) !important;
-  margin-bottom: var(--spacing-none) !important;
-}
-
-
-/* ==========================================================
-   Heading Spacing
-   ========================================================== */
-
-.notion-heading.h1,
-.notion-heading.h2 {
-  margin-top: var(--spacing-xxl) !important;
-  margin-bottom: var(--spacing-none) !important;
-}
-
-.notion-heading.h3,
-.notion-heading.h4 {
-  margin-top: var(--spacing-xl) !important;
-  margin-bottom: var(--spacing-none) !important;
-}
-
-
-/* ==========================================================
-   List Spacing
-   ========================================================== */
-
-.notion-bulleted-list,
-.notion-numbered-list {
-  margin-top: var(--spacing-md) !important;
-  margin-bottom: var(--spacing-none) !important;
-}
-
-.notion-bulleted-list + .notion-bulleted-list,
-.notion-numbered-list + .notion-numbered-list {
-  margin-top: var(--spacing-xs) !important;
-}
-
-
-/* ==========================================================
-   Quote, Image and Code Block Spacing
-   ========================================================== */
-
-.notion-quote,
-.notion-image,
-.notion-code {
-  margin-top: var(--spacing-xl) !important;
-  margin-bottom: var(--spacing-none) !important;
-}
-
-
-/* ==========================================================
-   Divider Spacing
-   ========================================================== */
-
-.notion-divider {
-  margin-top: var(--spacing-xxl) !important;
-  margin-bottom: var(--spacing-none) !important;
-}
-
-
-/* ==========================================================
-   Collection Spacing
-   ========================================================== */
-
-.notion-collection {
-  margin-top: var(--spacing-xxl) !important;
-  margin-bottom: var(--spacing-none) !important;
-}
-
-
-/* ==========================================================
-   Container Edge Alignment
-
-   Prevents additional vertical margins from accumulating
-   against the edges of content containers.
-   ========================================================== */
-
-.notion-root > :first-child,
-.notion-column > :first-child,
-.notion-callout__content > :first-child {
-  margin-top: var(--spacing-none) !important;
-}
-
-.notion-root > :last-child,
-.notion-column > :last-child,
-.notion-callout__content > :last-child {
-  margin-bottom: var(--spacing-none) !important;
-}
-
-
-
-/* ==========================================================================
-   2. COMPONENTS
-   ========================================================================== */
-
-
-/* ==========================================================================
-   2.1 CALLOUTS AND FULL-WIDTH SECTIONS
-   --------------------------------------------------------------------------
-   Top-level callouts form the structural foundation of the website.
-
-   Outer callouts extend across the available viewport width.
-   Inner content follows the global layout width.
-   Nested callouts retain their standard component behaviour.
-
-   Container query units exclude the vertical scrollbar width
-   to prevent unintended horizontal page overflow.
-   ========================================================================== */
-
-
-/* ==========================================================
-   Document width reference
-   ========================================================== */
-
-html {
-
-  container-type: inline-size;
-
-}
-
-
-/* ==========================================================
-   Top-level callout containers
-   ========================================================== */
-
+   Vertical rhythm: no margin, so bands sit directly against each other,
+   and the same padding above and below the content in every band. */
 .notion-root > .notion-callout {
-
-  box-sizing: border-box;
-
-  position: relative !important;
-  left: 50% !important;
-
-  width: 100cqw !important;
-  max-width: 100cqw !important;
-
-  margin: 0 !important;
-  margin-left: -50cqw !important;
-
-  padding: var(--full-width-section-padding-y) 0 !important;
-
-  display: flex;
-  flex-direction: column !important;
-  align-items: center !important;
-
-  border: none !important;
-  border-radius: var(--radius-none) !important;
-
+  position: relative;
+  left: 50%;
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: -50vw;
+  padding-left: inherit;
+  padding-right: inherit;
+  border: none;
+  border-radius: 0;
+  margin-block: 0;
+  padding-block: var(--section-padding-y);
 }
 
-
-/* ==========================================================
-   Top-level callout icons
-   ========================================================== */
-
+/* The icon would push the content inwards, so sections don't show it. */
 .notion-root > .notion-callout > .notion-callout__icon {
-
-  display: none !important;
-
+  display: none;
 }
 
-
-/* ==========================================================
-   Inner content containers
-   ========================================================== */
-
+/* Remove the gap Super keeps between the icon and the content. */
 .notion-root > .notion-callout > .notion-callout__content {
+  margin-inline-start: 0;
+}
 
-  box-sizing: border-box;
-
-  width: var(--layout-content-width) !important;
-  max-width: var(--layout-max-width) !important;
-
-  margin: 0 auto !important;
-  padding: 0 !important;
-
+/* 100vw includes the vertical scrollbar, so a full-width section can be
+   a few pixels wider than the page. Clip that overhang so the page never
+   scrolls sideways. "clip" rather than "hidden" keeps sticky elements
+   working. */
+body,
+.super-content {
+  overflow-x: clip;
 }
 
 
-/* ==========================================================================
-   2.2 GALLERY CARDS
-   --------------------------------------------------------------------------
-   Establishes the global editorial presentation of gallery cards,
-   regardless of their database, layout or parent callout colour.
+/* --------------------------------------------------------------------------
+   X.2 Gray sections (.bg-gray-light)
+   -------------------------------------------------------------------------- */
 
-   - Transparent card backgrounds
-   - No native borders or shadows
-   - Square corners with the brand diagonal cut
-   - Consistent 16:9 image proportions
-   - Brand pink dividers directly beneath images
-   - Tags wrap without truncation
 
-   Typography and layout inherit from the foundation sections.
-   ========================================================================== */
-
-
-/* ==========================================================
-   Gallery Card Containers
-   ========================================================== */
-
-.notion-collection-card.gallery {
-  background: transparent !important;
-  border: none !important;
-  border-radius: var(--radius-card) !important;
-  box-shadow: var(--shadow-none) !important;
-
-  clip-path: var(--brand-corner-shape);
-}
-
-
-/* ==========================================================
-   Gallery Card Images
-   ========================================================== */
-
-.notion-collection-card__cover {
-  box-sizing: border-box;
-
-  width: 100% !important;
-  height: auto !important;
-
-  aspect-ratio: var(--gallery-image-aspect-ratio) !important;
-  object-fit: cover !important;
-
-  border-radius: var(--radius-image) !important;
-
-  border-bottom:
-    var(--gallery-divider-width)
-    solid
-    var(--gallery-divider-colour) !important;
-}
-
-
-/* ==========================================================
-   Dividers for Gallery Cards Without Covers
-   ========================================================== */
-
-.notion-collection-card.gallery:not(
-  :has(.notion-collection-card__cover)
-) .notion-collection-card__content {
-  border-top:
-    var(--gallery-divider-width)
-    solid
-    var(--gallery-divider-colour) !important;
-}
-
-
-/* ==========================================================
-   Gallery Tags and Select Properties
-
-   Allow tags to flow across multiple lines without
-   truncating individual tag labels.
-
-   Tags remain intact wherever space permits.
-   Exceptionally long labels may wrap internally to
-   prevent horizontal overflow on narrow screens.
-   ========================================================== */
-
-.notion-collection-card.gallery
-.notion-property__select {
-  display: flex !important;
-  flex-wrap: wrap !important;
-
-  width: 100% !important;
-  min-width: 0 !important;
-  max-width: 100% !important;
-
-  height: auto !important;
-  max-height: none !important;
-
-  overflow: visible !important;
-  white-space: normal !important;
-
-  gap: var(--spacing-xs) !important;
-}
-
-
-/* ==========================================================
-   Individual Gallery Tags
-   ========================================================== */
-
-.notion-collection-card.gallery
-.notion-property__select .notion-pill {
-  box-sizing: border-box;
-
-  flex: 0 0 auto !important;
-
-  min-width: 0 !important;
-  max-width: 100% !important;
-
-  height: auto !important;
-  max-height: none !important;
-
-  margin: 0 !important;
-
-  white-space: normal !important;
-  overflow: visible !important;
-  overflow-wrap: anywhere !important;
-  text-overflow: clip !important;
-}
-
-/* ==========================================================================
-   2.3 EDITORIAL IMAGES
-   --------------------------------------------------------------------------
-   Applies the brand corner geometry to editorial images
-   throughout the website.
-
-   Images retain their original aspect ratio and do not
-   inherit the gallery-specific pink divider.
-   ========================================================================== */
-
-.notion-image img {
-  border-radius: var(--radius-image) !important;
-  clip-path: var(--brand-corner-shape);
-}
-
-
-
-
-
-
-
-
-/* ==========================================================================
-   3. UTILITIES & OVERRIDES
-   ========================================================================== */
-/* ==========================================================================
-   3.1 NOTION PAGE HEADER VISIBILITY
-   --------------------------------------------------------------------------
-   Native Notion page headers are replaced by custom page
-   headings within full-width callout sections.
-
-   Hide native page titles, icons, covers and page-level
-   properties without affecting gallery card properties
-   or headings within the page content.
-   ========================================================================== */
-
-
-/* ==========================================================
-   Native page header
-   ========================================================== */
-
-.notion-header {
-
-  display: none !important;
-
-}
-
-
-/* ==========================================================
-   Native page-level properties
-   ========================================================== */
-
-.notion-page__properties {
-
-  display: none !important;
-
-}
-
-
-/* ==========================================================================
-   3.5 SYSTEM CONTENT VISIBILITY
-   --------------------------------------------------------------------------
-   Brown backgrounds are reserved exclusively for internal
-   system content within Notion.
-
-   Brown-background elements and their descendants must not
-   be rendered visually or occupy any layout space.
-
-   Applies globally, regardless of component type or theme.
-
-   Brown foreground text is not affected.
-   ========================================================================== */
-
-
-/* ==========================================================
-   Brown-background elements
-   ========================================================== */
-
-.bg-brown,
-.bg-brown-light,
-.bg-brown-dark {
-
-  display: none !important;
-
-}
-
-
-/* ==========================================================
-   Buttons with nested brown-background elements
-
-   Hide the outer button container to prevent residual
-   spacing when the background is applied to an inner element.
-   ========================================================== */
-
-.notion-button:has(.bg-brown),
-.notion-button:has(.bg-brown-light),
-.notion-button:has(.bg-brown-dark) {
-
-  display: none !important;
-
-}
-
-
-/* TEST – Hide empty gallery image placeholders */
-
-.notion-collection-card.gallery
-> div:empty:not(.notion-collection-card__content) {
-  display: none !important;
-}
-
-
-/* ==========================================================================
-   TEMPORARY TEST — NOTO SANS CHARACTER WIDTH
-   ========================================================================== */
-
-:root {
-  font-stretch: 97%;
-}
+/* --------------------------------------------------------------------------
+   X.3 Purple sections (.bg-purple-light)
+   -------------------------------------------------------------------------- */
