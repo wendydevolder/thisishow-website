@@ -531,6 +531,13 @@ body,
     background-image: var(--banner-d) !important;
     background-size: cover !important;
   }
+
+  /* Orange and Blue (centred text): the D image sits bottom centre
+     instead, cropped equally left and right. Must come after the rule
+     above: same specificity, so the later rule wins. */
+  .notion-root > .notion-callout:is(.bg-orange-light, .bg-blue-light) {
+    background-position: center bottom !important;
+  }
 }
 
 /* Red and Green are left-aligned (from the base), Orange and Blue centred. */
