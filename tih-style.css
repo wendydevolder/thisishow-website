@@ -53,6 +53,52 @@
   --brand-purple: #CFC9FD;
   --brand-black: #05002E;
 
+  /* Fonts (see tih-brand.md, Font families).
+     Roboto is set in Super's Design → Typography, so it needs no token.
+     Geist Mono is loaded in Super's Head (super/head.html). */
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --letter-spacing-mono: 0.04em; /* Geist Mono in capitals */
+  /* Heading weight (H1–H3). Roboto has only 400, 500 and 700 on this site. */
+  --font-weight-heading: 500;
+
+  /* Heading sizes: clamp(phone size, grows with screen width, desktop size).
+     1vw = 1% of the screen width. In rem, so they follow Super's Base
+     slider (18px desktop, 16px phone). Desktop sizes confirmed 2026-12-08.
+     These replace Super's Headings slider for H1 to H4. */
+  --font-size-h1: clamp(2rem, 1.5rem + 2vw, 2.5rem);        /* 32 → 45px */
+  --font-size-h2: clamp(1.7rem, 1.2rem + 2vw, 2.22rem);     /* 27 → 40px */
+  --font-size-h3: clamp(1.4rem, 1rem + 1.2vw, 1.56rem);     /* 22 → 28px */
+  --font-size-h4: clamp(1.05rem, 0.8rem + 1.2vw, 1.333rem); /* 17 → 24px */
+
+  /* Line heights (see tih-brand.md, Sizes and line heights).
+     No unit: a multiple of each element's own font size, so they follow
+     any size change in Super's Typography settings. */
+  --line-height-h1: 1.30;
+  --line-height-h2: 1.30;
+  --line-height-h3: 1.35;
+  --line-height-h4: 1.40;
+  --line-height-body: 2;
+
+  /* Space around text (see tih-brand.md, Spacing around text).
+     Set the space above; the space below is always one fifth of it.
+     em = a multiple of the element's own font size, so bigger text
+     gets bigger spaces. */
+  --space-above-h1: 1.05em;
+  --space-above-h2: 1.05em;
+  --space-above-h3: 0.9em;
+  --space-above-h4: 1.05em;
+  --space-above-text: 0.85em;
+  /* Trial 2026-12-08: no space below. The one-fifth rule would be
+     calc(<space above> / 5), e.g. calc(var(--space-above-text) / 5). */
+  --space-below-heading: 0;
+  --space-below-text: 0;
+  --space-above-toggle-heading: 1.5em; /* 24px: Super's own amount, moved outside */
+
+  /* Optical alignment: big letters have more built-in space on their left,
+     so titles look indented. A small negative margin moves them left.
+     In em, so the nudge grows with the heading size. */
+  --optical-nudge-heading: -0.04em;
+
 }
 
 /* ==========================================================================
@@ -168,6 +214,163 @@
 .notion-root code:not(pre code) {
   color: var(--brand-black) !important;
   background-color: var(--brand-gray) !important;
+}
+
+/* --------------------------------------------------------------------------
+   X.3 Notion page header (hidden)
+   -------------------------------------------------------------------------- */
+
+/* Pages start straight with their content: no cover (banner), page icon
+   or page title. .notion-header is Super's documented wrapper around all
+   three, so hiding it removes them and their space in one go.
+   The browser tab title comes from Super's page settings, not from here.
+   See tih-brand.md, Layout. */
+.notion-header {
+  display: none !important;
+}
+
+
+/* ==========================================================================
+   X. TYPOGRAPHY
+   --------------------------------------------------------------------------
+   Roboto is the default font (set in Super's Design → Typography).
+   This section only sets the exceptions and what Super can't set.
+   See tih-brand.md, Font families.
+   ========================================================================== */
+
+/* H4 is for categories and labels only: Geist Mono in capitals.
+   text-transform shows capitals without changing the text in Notion.
+   Super's class list documents h1 to h3.notion-heading, not h4;
+   this selector comes from archive/site-v1.css. */
+h4.notion-heading {
+  font-family: var(--font-mono) !important;
+  font-weight: 400 !important;
+  text-transform: uppercase !important;
+  letter-spacing: var(--letter-spacing-mono) !important;
+}
+
+/* Heading sizes: scale smoothly from phone to desktop (see the tokens). */
+h1.notion-heading { font-size: var(--font-size-h1) !important; }
+h2.notion-heading { font-size: var(--font-size-h2) !important; }
+h3.notion-heading { font-size: var(--font-size-h3) !important; }
+h4.notion-heading { font-size: var(--font-size-h4) !important; }
+
+/* Heading weight: Medium for H1–H3 (see the token). H4 has its own
+   weight (Geist Mono 400, above). */
+h1.notion-heading,
+h2.notion-heading,
+h3.notion-heading {
+  font-weight: var(--font-weight-heading) !important;
+}
+
+/* Bold text in Notion (Cmd+B) becomes <strong>, which has its own weight
+   from Super. Inside headings, let it take the heading's weight instead,
+   so a heading looks the same whether or not it was made bold. */
+.notion-heading strong {
+  font-weight: inherit !important;
+}
+
+/* Line heights: the space between the lines inside one block.
+   Super's Typography settings can't set them.
+   .notion-text__content is the text inside a text block (paragraph). */
+h1.notion-heading { line-height: var(--line-height-h1) !important; }
+h2.notion-heading { line-height: var(--line-height-h2) !important; }
+h3.notion-heading { line-height: var(--line-height-h3) !important; }
+h4.notion-heading { line-height: var(--line-height-h4) !important; }
+.notion-text__content { line-height: var(--line-height-body) !important; }
+
+/* Space above and below text blocks: more above than below (5 to 1),
+   so a heading or paragraph sits closer to what it belongs to.
+   .notion-text is the whole text block (not in Super's class list;
+   its inner part .notion-text__content is). */
+h1.notion-heading { margin-top: var(--space-above-h1) !important; }
+h2.notion-heading { margin-top: var(--space-above-h2) !important; }
+h3.notion-heading { margin-top: var(--space-above-h3) !important; }
+h4.notion-heading { margin-top: var(--space-above-h4) !important; }
+
+h1.notion-heading,
+h2.notion-heading,
+h3.notion-heading,
+h4.notion-heading {
+  margin-bottom: var(--space-below-heading) !important;
+}
+
+.notion-text {
+  margin-top: var(--space-above-text) !important;
+  margin-bottom: var(--space-below-text) !important;
+}
+
+/* Toggles: the ▶ triangle and the heading (or text) sit side by side in
+   .notion-toggle__summary. Space above the heading alone would push the
+   text down but not the triangle, so inside that row we take it away.
+   (Classes seen in DevTools 2026-12-08.) */
+.notion-toggle__summary .notion-heading,
+.notion-toggle__summary .notion-text {
+  margin-top: 0 !important;
+}
+
+/* Toggle headings: Super puts 24px of space above the row inside the
+   toggle (.notion-toggle__summary), so it shows inside a coloured
+   background. Move that space to outside the whole toggle block instead.
+   (Margin found in DevTools 2026-12-08.) */
+.notion-toggle__summary {
+  margin-top: 0 !important;
+}
+
+.notion-toggle-heading-1,
+.notion-toggle-heading-2,
+.notion-toggle-heading-3,
+.notion-toggle-heading-4 {
+  margin-top: var(--space-above-toggle-heading) !important;
+}
+
+/* Optical alignment: nudge H1–H3 left so their left edge looks aligned
+   with body text (see the token). Not toggle headings: those sit next to
+   the ▶ triangle, with no text below them to line up with. */
+h1.notion-heading:not(.toggle),
+h2.notion-heading:not(.toggle),
+h3.notion-heading:not(.toggle) {
+  margin-left: var(--optical-nudge-heading) !important;
+}
+
+/* --------------------------------------------------------------------------
+   X.1 Navigation (navbar links)
+   -------------------------------------------------------------------------- */
+
+/* Geist Mono in capitals, semibold. The logo and the navbar button
+   (.super-navbar__cta, see Buttons) are left alone.
+   Desktop: the text is in .super-navbar__item.
+   Phone menu: the text is in .super-navigation-menu__item-title
+   (seen in DevTools 2026-12-08; Super's docs list other, unused names). */
+.super-navbar__item,
+.super-navigation-menu__item-title {
+  font-family: var(--font-mono) !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: var(--letter-spacing-mono) !important;
+}
+
+/* Super fades desktop links to 70% (opacity 0.7), so Black looks gray.
+   Full opacity shows the real brand Black. */
+.super-navbar__item {
+  opacity: 1 !important;
+}
+
+/* Black is set in Super's Design → Navbar → Text. Blue for the current
+   page and on hover: Super adds the class "active" to the current page's
+   link, and :hover is the state while the mouse is over a link.
+   A space between selectors means "inside": on the phone menu the colour
+   goes on the title inside the link, because the title has its own colour. */
+.super-navbar__item.active,
+.super-navbar__item:hover,
+.super-navigation-menu__item.active .super-navigation-menu__item-title,
+.super-navigation-menu__item:hover .super-navigation-menu__item-title {
+  color: var(--brand-blue) !important;
+}
+
+/* Phone menu: no gray box behind the current page; Blue text shows it. */
+.super-navigation-menu__item.active {
+  background-color: transparent !important;
 }
 
 
