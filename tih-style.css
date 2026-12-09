@@ -442,11 +442,99 @@ body,
 }
 
 
-/* --------------------------------------------------------------------------
-   X.2 Gray sections (.bg-gray-light)
-   -------------------------------------------------------------------------- */
+/* ==========================================================================
+   X. CALLOUT COLOURS
+   --------------------------------------------------------------------------
+   The background colour picked in Notion decides a callout's look, for
+   full-width bands and nested callouts alike. Callouts come in pairs that
+   share colours: the first item is left-aligned, the second centred.
+   Text colour comes from Super's Design settings (Black, or the Notion
+   colour picked for the text), so it isn't set here.
+   Classes seen in DevTools 2026-12-09: .notion-callout.bg-<colour>-light,
+   or .color-default (no bg- class) for Notion's "Default background".
+   ========================================================================== */
 
+/* Base, and fallback for any colour without its own rule below:
+   White background, left-aligned. Super's thin border (only visible on
+   nested callouts: full-width bands have none) in Gray. */
+.notion-callout {
+  background-color: var(--brand-white) !important;
+  border-color: var(--brand-gray) !important;
+  text-align: left !important;
+}
 
-/* --------------------------------------------------------------------------
-   X.3 Purple sections (.bg-purple-light)
-   -------------------------------------------------------------------------- */
+/* Pair 1: White (Notion "Default") and Yellow.
+   Yellow looks the same as the base, but centred. */
+.notion-callout.bg-yellow-light {
+  text-align: center !important;
+}
+
+/* Pair 2: Gray and Purple. Gray background, never a border, not even
+   when nested. Gray is left-aligned (from the base), Purple centred. */
+.notion-callout.bg-gray-light,
+.notion-callout.bg-purple-light {
+  background-color: var(--brand-gray) !important;
+  border: none !important;
+}
+
+.notion-callout.bg-purple-light {
+  text-align: center !important;
+}
+
+/* Pairs 3 and 4: banner callouts. Red and Orange, Green and Blue.
+   The page's banner images (Notion properties "D RED Banner" etc.) are
+   handed over as CSS variables by the BANNER CALLOUTS script in Super's
+   Body tab (super/body.html), e.g. --banner-red-d: url("…").
+   If a variable isn't set (no image uploaded), the fallback "none" means
+   no image, so the White background from the base rule shows. */
+.notion-callout.bg-red-light {
+  --banner-m: var(--banner-red-m, none);
+  --banner-d: var(--banner-red-d, none);
+}
+
+.notion-callout.bg-orange-light {
+  --banner-m: var(--banner-orange-m, none);
+  --banner-d: var(--banner-orange-d, none);
+}
+
+.notion-callout.bg-green-light {
+  --banner-m: var(--banner-green-m, none);
+  --banner-d: var(--banner-green-d, none);
+}
+
+.notion-callout.bg-blue-light {
+  --banner-m: var(--banner-blue-m, none);
+  --banner-d: var(--banner-blue-d, none);
+}
+
+/* Banners only on full-width callouts (placed directly on the page, see
+   X. FULL-WIDTH CALLOUT SECTIONS), never on nested ones: those keep the
+   White fallback.
+   The image's bottom-right corner is always pinned to the callout's
+   bottom-right corner (= the bottom right of the screen, as the band is
+   full width).
+   Phones: the square M image, shown complete and as wide as the screen
+   (100% wide, height in proportion). If the callout is taller, White shows
+   above the image. */
+.notion-root > .notion-callout:is(.bg-red-light, .bg-orange-light, .bg-green-light, .bg-blue-light) {
+  background-image: var(--banner-m) !important;
+  background-size: 100% auto !important;
+  background-position: right bottom !important;
+  background-repeat: no-repeat !important;
+}
+
+/* From 768px: the wide D image fills the whole callout (cover), cropped
+   at the top and left only. This media query only swaps the image and its
+   size, it doesn't change Super's layout. */
+@media (min-width: 768px) {
+  .notion-root > .notion-callout:is(.bg-red-light, .bg-orange-light, .bg-green-light, .bg-blue-light) {
+    background-image: var(--banner-d) !important;
+    background-size: cover !important;
+  }
+}
+
+/* Red and Green are left-aligned (from the base), Orange and Blue centred. */
+.notion-callout.bg-orange-light,
+.notion-callout.bg-blue-light {
+  text-align: center !important;
+}
