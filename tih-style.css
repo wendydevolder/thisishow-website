@@ -8,9 +8,12 @@
    Fonts, colours, borders and spacing inside blocks.
    Super's own layout and responsive behaviour stay untouched.
 
-   Two deliberate, documented exceptions:
+   Three deliberate, documented exceptions:
    - Page width: content at most 1200px wide (see X. PAGE WIDTH)
    - Full-width callout sections (see X. FULL-WIDTH CALLOUT SECTIONS)
+   - Nested callouts: coloured bands across their column, reaching into
+     the gap between columns (see X. FULL-WIDTH CALLOUT SECTIONS,
+     X.2 Nested callout bands)
 
    Previous version (reference only, not tracked by git):
    archive/site-v1.css
@@ -41,6 +44,11 @@
 
   /* Full-width callout sections */
   --section-padding-y: 5rem; /* space above and below the content in a band */
+  /* Nested callout bands (see X. FULL-WIDTH CALLOUT SECTIONS, X.2) */
+  --callout-band-padding-y: 2rem;    /* 32px inside, above and below the text */
+  /* Banner images: their own size, never shown bigger (see X. CALLOUT COLOURS) */
+  --banner-d-max-width: 3400px;
+  --banner-m-max-size: 500px;
 
   /* Brand colours (see tih-brand.md, Colours).
      The same values are set in Super's Design settings: if one changes, update both. */
@@ -52,6 +60,13 @@
   --brand-gray: #F7F6FF;
   --brand-purple: #CFC9FD;
   --brand-black: #05002E;
+  --brand-white-text: #ffffff; /* clear white, for text on Blue and Pink */
+
+  /* Callout groups (left-aligned / centred): not tokens, because they apply
+     to callouts, not the whole page. See X. CALLOUT COLOURS, first block. */
+
+  /* Link colour: Blue by default. Callouts set their own (see X. LINKS). */
+  --link-colour: var(--brand-blue);
 
   /* Fonts (see tih-brand.md, Font families).
      Roboto is set in Super's Design → Typography, so it needs no token.
@@ -422,14 +437,54 @@ h3.notion-heading:not(.toggle) {
   padding-block: var(--section-padding-y);
 }
 
-/* The icon would push the content inwards, so sections don't show it. */
-.notion-root > .notion-callout > .notion-callout__icon {
+/* No icons in any callout (full-width or nested): the icon would push
+   the content inwards. Hiding is accepted by Super (docs: display: none). */
+.notion-callout > .notion-callout__icon {
   display: none;
 }
 
-/* Remove the gap Super keeps between the icon and the content. */
-.notion-root > .notion-callout > .notion-callout__content {
+/* Remove the gap Super keeps between the icon and the content.
+   Overflow: Super clips anything sticking out of a callout's content
+   (overflow: hidden). Nested bands reach half a column gap outside the content (see
+   X.2), so let them show. Risk: a very long unbroken word could stick
+   out; Super's columns already break long words. */
+.notion-callout > .notion-callout__content {
   margin-inline-start: 0;
+  overflow: visible !important;
+}
+
+/* --------------------------------------------------------------------------
+   X.2 Nested callout bands
+   --------------------------------------------------------------------------
+   A nested callout (in a column, a callout or a toggle) only colours its
+   space: a band across the full width of its column, with no icon,
+   border, rounded corners or banner. The text sits exactly where it would
+   without the callout. Colours, text colour and alignment follow
+   the same rules as full-width bands (X. CALLOUT COLOURS).
+
+   Deliberate exception (see the top of this file): the band reaches half
+   a column gap (Super's --column-spacing, from the Design settings) outside its
+   column on both sides, and adds the same amount back as padding inside.
+   So neighbouring bands touch, whatever the number of columns, and their
+   text lines up exactly with text outside a callout. More colour around
+   the text = a bigger column gap, set in Super's Design settings. On phones Super stacks the columns and
+   the bands sit on top of each other.
+   Top and bottom: the colour covers only the callout itself, and like
+   full-width bands it adds no space outside. Bands on top of each other
+   touch; text below keeps its own space above (our text rules); text
+   above touches. More space = an empty line in Notion.
+   :not(.notion-root > *) = nested, not placed directly on the page.
+   -------------------------------------------------------------------------- */
+.notion-callout:not(.notion-root > *) {
+  --callout-band-bleed: calc(var(--column-spacing, 46px) / 2);
+  width: calc(100% + 2 * var(--callout-band-bleed)) !important;
+  max-width: none !important;
+  margin-inline: calc(-1 * var(--callout-band-bleed)) !important;
+  padding-inline: var(--callout-band-bleed) !important;
+  padding-block: var(--callout-band-padding-y) !important;
+  margin-block: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
 }
 
 /* 100vw includes the vertical scrollbar, so a full-width section can be
@@ -443,50 +498,143 @@ body,
 
 
 /* ==========================================================================
+   X. LINKS
+   --------------------------------------------------------------------------
+   Links are Blue across the site. Each callout sets --link-colour for the
+   links inside it (Blue, or white in Blue callouts, see X. CALLOUT COLOURS).
+   Custom properties inherit, so a link takes the value of its nearest
+   callout: a White callout nested in a Blue one has Blue links again.
+   A link coloured in Notion sits inside <span class="highlighted-color
+   color-…"> (seen in DevTools 2026-12-10) and takes that colour instead.
+   Super gives text links opacity .7 and a fixed underline colour; we show
+   them fully, with the underline in the link's own colour (currentColor).
+   That also removes Super's hover effect (to design in the Buttons step).
+   Buttons are links too (a.notion-link.notion-button__content), so they're
+   excluded here and keep Super's default text colour until Buttons.
+   ========================================================================== */
+
+.notion-link:not(.notion-button__content) {
+  color: var(--link-colour) !important;
+  opacity: 1 !important;
+  text-decoration-color: currentColor !important;
+}
+
+.notion-button__content {
+  color: var(--color-text-default) !important;
+}
+
+.highlighted-color .notion-link {
+  color: inherit !important;
+}
+
+/* ==========================================================================
    X. CALLOUT COLOURS
    --------------------------------------------------------------------------
    The background colour picked in Notion decides a callout's look, for
-   full-width bands and nested callouts alike. Callouts come in pairs that
-   share colours: the first item is left-aligned, the second centred.
-   Text colour comes from Super's Design settings (Black, or the Notion
-   colour picked for the text), so it isn't set here.
+   full-width bands and nested callouts alike. Alignment comes from the
+   callout's group (see CALLOUT GROUPS).
+   Text colour: every callout starts again with Super's default text
+   colour (--color-text-default, from Super's Design settings), so a
+   nested callout never inherits its parent's text colour. Green, Blue and
+   Pink set their own. Text coloured in Notion keeps its colour.
    Classes seen in DevTools 2026-12-09: .notion-callout.bg-<colour>-light,
    or .color-default (no bg- class) for Notion's "Default background".
    ========================================================================== */
 
+/* --------------------------------------------------------------------------
+   CALLOUT GROUPS: edit here to move a colour between groups
+   --------------------------------------------------------------------------
+   Every callout is LEFT-ALIGNED by default (the settings below on
+   .notion-callout). Colours in the CENTRED group get the centred settings.
+   To move a colour, add or remove its class in the centred list only: its
+   alignment and list bullets follow automatically.
+   The rest of this section only uses these variables, never the colours.
+   Each callout sets its own values, so a nested callout never inherits
+   its group from the callout around it. */
+
+/* Left-aligned (default for every callout). Values match Super's own. */
+.notion-callout {
+  --callout-text-align: left;
+  --callout-list-position: outside;    /* bullets in the margin, as Super */
+  --callout-list-indent: initial;      /* "not set": Super's own indent */
+}
+
+/* Centred group: Yellow, Purple, Orange, Blue. */
+.notion-callout:is(.bg-yellow-light, .bg-purple-light, .bg-orange-light, .bg-blue-light) {
+  --callout-text-align: center;
+  --callout-list-position: inside;     /* bullet attached to the text */
+  --callout-list-indent: 0;            /* no indent, so lists are truly centred */
+}
+
 /* Base, and fallback for any colour without its own rule below:
-   White background, left-aligned. Super's thin border (only visible on
-   nested callouts: full-width bands have none) in Gray. */
+   White background, Super's default text colour, Blue links, alignment
+   from its group. No callout has a border (see X. FULL-WIDTH CALLOUT SECTIONS). */
 .notion-callout {
   background-color: var(--brand-white) !important;
-  border-color: var(--brand-gray) !important;
-  text-align: left !important;
+  color: var(--color-text-default) !important;
+  text-align: var(--callout-text-align) !important;
+  --link-colour: var(--brand-blue);
 }
 
-/* Pair 1: White (Notion "Default") and Yellow.
-   Yellow looks the same as the base, but centred. */
-.notion-callout.bg-yellow-light {
-  text-align: center !important;
+/* Headings take the callout's text colour (Super gives them their own,
+   which doesn't follow the callout). Not when coloured in Notion. */
+.notion-callout .notion-heading:not([class*="color-"]) {
+  color: inherit !important;
 }
 
-/* Pair 2: Gray and Purple. Gray background, never a border, not even
-   when nested. Gray is left-aligned (from the base), Purple centred. */
+/* Lists: bullets and numbers from the callout's group (see CALLOUT
+   GROUPS). Centred: the bullet sits inside the text line, so it stays
+   attached to the centred text, and there's no indent. Left-aligned:
+   --callout-list-indent is "initial" (not set), so var() uses the
+   fallback after the comma: Super's own indents (bulleted 1.5em + 4px,
+   numbered 1.5em + 10px in callouts, from Super's CSS 2026-12-11). */
+.notion-callout .notion-bulleted-list {
+  list-style-position: var(--callout-list-position) !important;
+  padding-inline-start: var(--callout-list-indent, calc(1.5em + 4px)) !important;
+}
+
+.notion-callout .notion-numbered-list {
+  list-style-position: var(--callout-list-position) !important;
+  padding-inline-start: var(--callout-list-indent, calc(1.5em + 10px)) !important;
+}
+
+/* White (Notion "Default") and Yellow: the base look. */
+
+/* Gray and Purple: Gray background. */
 .notion-callout.bg-gray-light,
 .notion-callout.bg-purple-light {
   background-color: var(--brand-gray) !important;
-  border: none !important;
 }
 
-.notion-callout.bg-purple-light {
-  text-align: center !important;
+/* Green, Blue and Pink: brand background, with their own text colour.
+   Blue callouts have white links (underlined, as all links).
+   A page can set its own background in the Notion properties
+   "BGC GREEN/BLUE/PINK Callout" (a hex code). super/body.html turns it into
+   --bgc-green/-blue/-pink; without one, the brand colour is used. */
+.notion-callout.bg-green-light {
+  background-color: var(--bgc-green, var(--brand-green)) !important;
+  color: var(--brand-black) !important;
 }
 
-/* Pairs 3 and 4: banner callouts. Red and Orange, Green and Blue.
-   The page's banner images (Notion properties "D RED Banner" etc.) are
-   handed over as CSS variables by the BANNER CALLOUTS script in Super's
-   Body tab (super/body.html), e.g. --banner-red-d: url("…").
-   If a variable isn't set (no image uploaded), the fallback "none" means
-   no image, so the White background from the base rule shows. */
+.notion-callout.bg-blue-light {
+  background-color: var(--bgc-blue, var(--brand-blue)) !important;
+  color: var(--brand-white-text) !important;
+  --link-colour: var(--brand-white-text);
+}
+
+.notion-callout.bg-pink-light {
+  background-color: var(--bgc-pink, var(--brand-pink)) !important;
+  color: var(--brand-white-text) !important;
+}
+
+/* Banner callouts: Red, Orange, Green, Blue, Gray, Purple and Pink.
+   The page's banner images (Notion properties "D RED Banner", "M RED Banner",
+   etc.) are handed over as CSS variables by the BANNER CALLOUTS script in
+   Super's Body tab (super/body.html), e.g. --banner-red-d: url("…").
+   Each colour below picks its own pair as --banner-m and --banner-d.
+   Only these colours can have a banner: other colours never define
+   --banner-m/-d. If a variable isn't set (no image uploaded), the fallback
+   "none" means no image. */
 .notion-callout.bg-red-light {
   --banner-m: var(--banner-red-m, none);
   --banner-d: var(--banner-red-d, none);
@@ -507,41 +655,70 @@ body,
   --banner-d: var(--banner-blue-d, none);
 }
 
+.notion-callout.bg-gray-light {
+  --banner-m: var(--banner-gray-m, none);
+  --banner-d: var(--banner-gray-d, none);
+}
+
+.notion-callout.bg-purple-light {
+  --banner-m: var(--banner-purple-m, none);
+  --banner-d: var(--banner-purple-d, none);
+}
+
+.notion-callout.bg-pink-light {
+  --banner-m: var(--banner-pink-m, none);
+  --banner-d: var(--banner-pink-d, none);
+}
+
 /* Banners only on full-width callouts (placed directly on the page, see
-   X. FULL-WIDTH CALLOUT SECTIONS), never on nested ones: those keep the
-   White fallback.
-   The image's bottom-right corner is always pinned to the callout's
-   bottom-right corner (= the bottom right of the screen, as the band is
-   full width).
-   Phones: the square M image, shown complete and as wide as the screen
-   (100% wide, height in proportion). If the callout is taller, White shows
-   above the image. */
-.notion-root > .notion-callout:is(.bg-red-light, .bg-orange-light, .bg-green-light, .bg-blue-light) {
-  background-image: var(--banner-m) !important;
-  background-size: 100% auto !important;
-  background-position: right bottom !important;
+   X. FULL-WIDTH CALLOUT SECTIONS), never on nested ones.
+   The image is painted on top of the callout's background colour, which
+   shows through the transparent parts of the image.
+   Every banner is as wide as the screen, but never wider than the image
+   itself (min() picks the smaller of the two), with its height in
+   proportion. It's pinned to the bottom of the callout, centred (which
+   only shows on screens wider than the image). Taller callout: the
+   background colour shows above the image. Shorter callout: the image
+   is cropped at the top. Same rule for every colour and group
+   (decided 14 December 2026).
+   Phones: the square M image, at most 500px wide. */
+.notion-root > .notion-callout {
+  background-image: var(--banner-m, none) !important;
+  background-size: min(100%, var(--banner-m-max-size)) auto !important;
+  background-position: center bottom !important;
   background-repeat: no-repeat !important;
 }
 
-/* From 768px: the wide D image fills the whole callout (cover), cropped
-   at the top and left only. This media query only swaps the image and its
-   size, it doesn't change Super's layout. */
+/* From 768px: the wide D image, at most 3400px wide. This media query
+   only swaps the image and its size, it doesn't change Super's layout. */
 @media (min-width: 768px) {
-  .notion-root > .notion-callout:is(.bg-red-light, .bg-orange-light, .bg-green-light, .bg-blue-light) {
-    background-image: var(--banner-d) !important;
-    background-size: cover !important;
-  }
-
-  /* Orange and Blue (centred text): the D image sits bottom centre
-     instead, cropped equally left and right. Must come after the rule
-     above: same specificity, so the later rule wins. */
-  .notion-root > .notion-callout:is(.bg-orange-light, .bg-blue-light) {
-    background-position: center bottom !important;
+  .notion-root > .notion-callout {
+    background-image: var(--banner-d, none) !important;
+    background-size: min(100%, var(--banner-d-max-width)) auto !important;
   }
 }
 
-/* Red and Green are left-aligned (from the base), Orange and Blue centred. */
-.notion-callout.bg-orange-light,
-.notion-callout.bg-blue-light {
-  text-align: center !important;
+/* Same colour, no edge: a nested band in exactly the same Notion colour
+   as the full-width band around it has no background of its own, so the
+   band's banner shows through (decided 14 December 2026). It still sets
+   text colour and alignment. A different colour covers the banner.
+   Only the nearest band counts: the nested callout sits directly in the
+   band's content (first line per colour), or in a column directly in it
+   (second line). Listed for the seven colours that can have a banner;
+   Default and Yellow can't. */
+.notion-root > .notion-callout.bg-red-light > .notion-callout__content > .notion-callout.bg-red-light,
+.notion-root > .notion-callout.bg-red-light > .notion-callout__content > .notion-column-list > .notion-column > .notion-callout.bg-red-light,
+.notion-root > .notion-callout.bg-orange-light > .notion-callout__content > .notion-callout.bg-orange-light,
+.notion-root > .notion-callout.bg-orange-light > .notion-callout__content > .notion-column-list > .notion-column > .notion-callout.bg-orange-light,
+.notion-root > .notion-callout.bg-green-light > .notion-callout__content > .notion-callout.bg-green-light,
+.notion-root > .notion-callout.bg-green-light > .notion-callout__content > .notion-column-list > .notion-column > .notion-callout.bg-green-light,
+.notion-root > .notion-callout.bg-blue-light > .notion-callout__content > .notion-callout.bg-blue-light,
+.notion-root > .notion-callout.bg-blue-light > .notion-callout__content > .notion-column-list > .notion-column > .notion-callout.bg-blue-light,
+.notion-root > .notion-callout.bg-gray-light > .notion-callout__content > .notion-callout.bg-gray-light,
+.notion-root > .notion-callout.bg-gray-light > .notion-callout__content > .notion-column-list > .notion-column > .notion-callout.bg-gray-light,
+.notion-root > .notion-callout.bg-purple-light > .notion-callout__content > .notion-callout.bg-purple-light,
+.notion-root > .notion-callout.bg-purple-light > .notion-callout__content > .notion-column-list > .notion-column > .notion-callout.bg-purple-light,
+.notion-root > .notion-callout.bg-pink-light > .notion-callout__content > .notion-callout.bg-pink-light,
+.notion-root > .notion-callout.bg-pink-light > .notion-callout__content > .notion-column-list > .notion-column > .notion-callout.bg-pink-light {
+  background-color: transparent !important;
 }
