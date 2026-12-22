@@ -50,6 +50,13 @@
   --banner-d-max-width: 3400px;
   --banner-m-max-size: 500px;
 
+  /* Brand corner (see tih-brand.md, Brand corner): the top-left corner cut
+     at 60° (decided 22 December 2026). Set only the height of a cut; its
+     width follows (0.577 × height = 60°), so the angle can't drift. */
+  --corner-ratio: 0.577;
+  --image-cut-y: 1.8rem;                                         /* height */
+  --image-cut-x: calc(var(--image-cut-y) * var(--corner-ratio)); /* 1.04rem */
+
   /* Brand colours (see tih-brand.md, Colours).
      The same values are set in Super's Design settings: if one changes, update both. */
   --brand-pink: #FF0061;
@@ -721,4 +728,29 @@ body,
 .notion-root > .notion-callout.bg-pink-light > .notion-callout__content > .notion-callout.bg-pink-light,
 .notion-root > .notion-callout.bg-pink-light > .notion-callout__content > .notion-column-list > .notion-column > .notion-callout.bg-pink-light {
   background-color: transparent !important;
+}
+
+
+/* ==========================================================================
+   X. IMAGES
+   --------------------------------------------------------------------------
+   Image blocks: the brand corner, the top-left corner cut at 60°
+   (see tih-brand.md, Brand corner). The same cut on every image,
+   whatever its size; the other three corners stay square.
+   Only image blocks: gallery covers, banners and the logo are not
+   .notion-image, so they stay uncut.
+   ========================================================================== */
+
+/* "img anywhere inside .notion-image", not only directly inside: a
+   full-width image sits in an extra <span> (seen in DevTools 2026-12-21).
+   The five points trace the outline clockwise, leaving out the top-left
+   corner. No !important: Super doesn't set clip-path. */
+.notion-image img {
+  clip-path: polygon(
+    var(--image-cut-x) 0,  /* top edge, just after the cut */
+    100% 0,                /* top right */
+    100% 100%,             /* bottom right */
+    0 100%,                /* bottom left */
+    0 var(--image-cut-y)   /* left edge, just below the cut */
+  );
 }
